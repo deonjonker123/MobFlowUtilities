@@ -162,19 +162,38 @@ public class MFUItems {
             });
 
     public static final DeferredItem<Item> FAST_FLOW_PAD = ITEMS.registerItem("flow_pad_fast",
-            props -> new BlockItem(MFUBlocks.FAST_FLOW_PAD.get(), props));
-
-    public static final DeferredItem<Item> FASTER_FLOW_PAD = ITEMS.registerItem("flow_pad_faster",
-            props -> new BlockItem(MFUBlocks.FASTER_FLOW_PAD.get(), props));
-
-    public static final DeferredItem<Item> FASTEST_FLOW_PAD = ITEMS.registerItem("flow_pad_fastest",
-            props -> new BlockItem(MFUBlocks.FASTEST_FLOW_PAD.get(), props));
-
-    public static final DeferredItem<Item> DAMAGE_PAD = ITEMS.registerItem("damage_pad",
-            props -> new BlockItem(MFUBlocks.DAMAGE_PAD.get(), props) {
+            props -> new BlockItem(MFUBlocks.FAST_FLOW_PAD.get(), props)
+            {
                 @Override
                 public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> adder, TooltipFlag flag) {
-                    adder.accept(Component.translatable("tooltip.mobflowutilities.requires_redstone").withStyle(ChatFormatting.RED));
+                    adder.accept(Component.translatable("tooltip.mobflowutilities.block_spawn").withStyle(ChatFormatting.ITALIC).withStyle(ChatFormatting.DARK_GRAY));
+                }
+            });
+
+    public static final DeferredItem<Item> FASTER_FLOW_PAD = ITEMS.registerItem("flow_pad_faster",
+            props -> new BlockItem(MFUBlocks.FASTER_FLOW_PAD.get(), props)
+            {
+                @Override
+                public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> adder, TooltipFlag flag) {
+                    adder.accept(Component.translatable("tooltip.mobflowutilities.block_spawn").withStyle(ChatFormatting.ITALIC).withStyle(ChatFormatting.DARK_GRAY));
+                }
+            });
+
+    public static final DeferredItem<Item> FASTEST_FLOW_PAD = ITEMS.registerItem("flow_pad_fastest",
+            props -> new BlockItem(MFUBlocks.FASTEST_FLOW_PAD.get(), props)
+            {
+                @Override
+                public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> adder, TooltipFlag flag) {
+                    adder.accept(Component.translatable("tooltip.mobflowutilities.block_spawn").withStyle(ChatFormatting.ITALIC).withStyle(ChatFormatting.DARK_GRAY));
+                }
+            });
+
+    public static final DeferredItem<Item> DAMAGE_PAD = ITEMS.registerItem("damage_pad",
+            props -> new BlockItem(MFUBlocks.DAMAGE_PAD.get(), props)
+            {
+                @Override
+                public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> adder, TooltipFlag flag) {
+                    adder.accept(Component.translatable("tooltip.mobflowutilities.requires_redstone").withStyle(ChatFormatting.ITALIC).withStyle(ChatFormatting.RED));
                 }
             });
 

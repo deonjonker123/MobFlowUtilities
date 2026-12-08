@@ -215,6 +215,7 @@
 
   "tooltip.mobflowutilities.fan.wireframe_toggle": "Show/Hide Push Zone",
   "tooltip.mobflowutilities.requires_redstone": "Requires a redstone signal to work",
+  "tooltip.mobflowutilities.block_spawn": "Doesn't block spawns when placed on Dark Dirt or Glimmer Grass",
 
   "message.mobflowutilities.tank.full": "Tank is Full",
   "message.mobflowutilities.tank.empty": "Tank is Empty",
