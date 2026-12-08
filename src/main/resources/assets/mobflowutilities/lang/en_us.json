@@ -188,6 +188,7 @@
   "tooltip.mobflowutilities.genesis_infuser.tank_empty": "Empty",
   "tooltip.mobflowutilities.genesis_infuser.progress": "Progress",
   "tooltip.mobflowutilities.requires_redstone": "Requires a redstone signal to work",
+  "tooltip.mobflowutilities.block_spawn": "Doesn't block spawns when placed on Dark Dirt or Glimmer Grass",
   "tooltip.mobflowutilities.fan.reverse_hint": "Shift + right-click with an empty hand to switch between push and pull",
   "message.mobflowutilities.fan.pushing": "Fan set to push",
   "message.mobflowutilities.fan.pulling": "Fan set to pull",

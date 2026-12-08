@@ -27,19 +27,37 @@ public class MFUBlocks {
             () -> new FastFlowPadBlock(BlockBehaviour.Properties.of()
                     .strength(3F, 6F)
                     .requiresCorrectToolForDrops()
-                    .sound(SoundType.DEEPSLATE)));
+                    .sound(SoundType.DEEPSLATE))
+            {
+                @Override
+                public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
+                    tooltipComponents.add(Component.translatable("tooltip.mobflowutilities.block_spawn").withStyle(ChatFormatting.ITALIC).withStyle(ChatFormatting.DARK_GRAY));
+                }
+            });
 
     public static final DeferredBlock<Block> FASTER_FLOW_PAD = registerBlock("flow_pad_faster",
             () -> new FasterFlowPadBlock(BlockBehaviour.Properties.of()
                     .strength(3F, 6F)
                     .requiresCorrectToolForDrops()
-                    .sound(SoundType.DEEPSLATE)));
+                    .sound(SoundType.DEEPSLATE))
+            {
+                @Override
+                public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
+                    tooltipComponents.add(Component.translatable("tooltip.mobflowutilities.block_spawn").withStyle(ChatFormatting.ITALIC).withStyle(ChatFormatting.DARK_GRAY));
+                }
+            });
 
     public static final DeferredBlock<Block> FASTEST_FLOW_PAD = registerBlock("flow_pad_fastest",
             () -> new FastestFlowPadBlock(BlockBehaviour.Properties.of()
                     .strength(3F, 6F)
                     .requiresCorrectToolForDrops()
-                    .sound(SoundType.DEEPSLATE)));
+                    .sound(SoundType.DEEPSLATE))
+            {
+                @Override
+                public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
+                    tooltipComponents.add(Component.translatable("tooltip.mobflowutilities.block_spawn").withStyle(ChatFormatting.ITALIC).withStyle(ChatFormatting.DARK_GRAY));
+                }
+            });
 
     public static final DeferredBlock<Block> DAMAGE_PAD = registerBlock("damage_pad",
             () -> new DamagePadBlock(BlockBehaviour.Properties.of()
@@ -49,7 +67,7 @@ public class MFUBlocks {
             {
                 @Override
                 public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
-                    tooltipComponents.add(Component.translatable("tooltip.mobflowutilities.requires_redstone").withStyle(ChatFormatting.RED));
+                    tooltipComponents.add(Component.translatable("tooltip.mobflowutilities.requires_redstone").withStyle(ChatFormatting.ITALIC).withStyle(ChatFormatting.RED));
                 }
             });
 

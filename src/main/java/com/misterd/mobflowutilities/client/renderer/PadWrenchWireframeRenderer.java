@@ -34,7 +34,7 @@ public class PadWrenchWireframeRenderer {
 
     @SubscribeEvent
     public static void onRenderLevelStage(RenderLevelStageEvent event) {
-        if (event.getStage() != Stage.AFTER_TRANSLUCENT_BLOCKS) return;
+        if (event.getStage() != Stage.AFTER_BLOCK_ENTITIES) return;
 
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;

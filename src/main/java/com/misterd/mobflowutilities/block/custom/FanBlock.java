@@ -15,6 +15,7 @@ import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
@@ -29,6 +30,8 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
+
+import javax.annotation.Nonnull;
 
 public class FanBlock extends BaseEntityBlock {
 
@@ -103,6 +106,16 @@ public class FanBlock extends BaseEntityBlock {
         player.displayClientMessage(Component.translatable(reversed
                 ? "message.mobflowutilities.fan.pulling"
                 : "message.mobflowutilities.fan.pushing").withStyle(ChatFormatting.AQUA), true);
+    }
+
+    @Override
+    protected boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) {
+        return false;
+    }
+
+    @Override
+    protected int getLightBlock(@Nonnull BlockState state, BlockGetter level, BlockPos pos) {
+        return level.getMaxLightLevel();
     }
 
     @Nullable
