@@ -101,6 +101,16 @@ public class FanBlock extends BaseEntityBlock {
                 : "message.mobflowutilities.fan.pushing").withStyle(ChatFormatting.AQUA));
     }
 
+    @Override
+    protected boolean propagatesSkylightDown(BlockState state) {
+        return false;
+    }
+
+    @Override
+    protected int getLightDampening(BlockState state) {
+        return 15;
+    }
+
     @Nullable
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
