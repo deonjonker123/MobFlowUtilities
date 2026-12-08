@@ -66,7 +66,7 @@ public class GenesisChamberWireframeRenderer {
     }
 
     @SubscribeEvent
-    public static void onRenderLevelStage(RenderLevelStageEvent.AfterTranslucentBlocks event) {
+    public static void onRenderLevelStage(RenderLevelStageEvent.AfterOpaqueBlocks event) {
         LevelRenderState renderState = event.getLevelRenderState();
         AABB zone = renderState.getRenderData(WIREFRAME_KEY);
         if (zone == null) return;

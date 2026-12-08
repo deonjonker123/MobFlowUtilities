@@ -93,7 +93,7 @@ public class PadWrenchWireframeRenderer {
     }
 
     @SubscribeEvent
-    public static void onRenderLevelStage(RenderLevelStageEvent.AfterTranslucentBlocks event) {
+    public static void onRenderLevelStage(RenderLevelStageEvent.AfterOpaqueBlocks event) {
         LevelRenderState renderState = event.getLevelRenderState();
         List<WireframeBox> boxes = renderState.getRenderData(WIREFRAME_KEY);
         if (boxes == null || boxes.isEmpty()) return;

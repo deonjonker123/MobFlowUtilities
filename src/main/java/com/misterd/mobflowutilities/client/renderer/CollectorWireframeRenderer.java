@@ -66,7 +66,7 @@ public class CollectorWireframeRenderer {
     }
 
     @SubscribeEvent
-    public static void onRenderLevelStage(RenderLevelStageEvent.AfterTranslucentBlocks event) {
+    public static void onRenderLevelStage(RenderLevelStageEvent.AfterOpaqueBlocks event) {
         LevelRenderState renderState = event.getLevelRenderState();
         AABB zone = renderState.getRenderData(WIREFRAME_KEY);
         if (zone == null) return;
@@ -91,8 +91,6 @@ public class CollectorWireframeRenderer {
         bufferSource.endLastBatch();
         poseStack.popPose();
     }
-
-    // --- Helper ---
 
     private static AABB calculatePickupZone(CollectorBlockEntity collector) {
         BlockPos pos = collector.getBlockPos();
