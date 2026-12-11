@@ -134,14 +134,4 @@ public class ControllerBlock extends BaseEntityBlock {
         }
         return InteractionResult.SUCCESS;
     }
-
-    @Override
-    protected boolean propagatesSkylightDown(BlockState state) {
-        return false;
-    }
-
-    @Override
-    protected int getLightDampening(BlockState state) {
-        return 15;
-    }
 }
