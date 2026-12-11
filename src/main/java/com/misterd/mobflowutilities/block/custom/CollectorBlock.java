@@ -189,4 +189,14 @@ public class CollectorBlock extends BaseEntityBlock {
             stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
         }
     }
+
+    @Override
+    protected boolean propagatesSkylightDown(BlockState state) {
+        return false;
+    }
+
+    @Override
+    protected int getLightDampening(BlockState state) {
+        return 15;
+    }
 }
