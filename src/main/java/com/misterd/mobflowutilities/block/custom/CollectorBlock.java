@@ -40,6 +40,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 public class CollectorBlock extends BaseEntityBlock {
@@ -201,5 +202,15 @@ public class CollectorBlock extends BaseEntityBlock {
             tag.putInt("eastWestOffset", collector.getEastWestOffset());
             stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
         }
+    }
+
+    @Override
+    protected boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) {
+        return false;
+    }
+
+    @Override
+    protected int getLightBlock(@Nonnull BlockState state, BlockGetter level, BlockPos pos) {
+        return level.getMaxLightLevel();
     }
 }
