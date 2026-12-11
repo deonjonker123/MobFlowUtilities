@@ -185,16 +185,6 @@ public class CollectorBlock extends BaseEntityBlock {
         }
     }
 
-    @Override
-    protected boolean propagatesSkylightDown(BlockState state) {
-        return false;
-    }
-
-    @Override
-    protected int getLightDampening(BlockState state) {
-        return 15;
-    }
-
     private void saveCollectorDataToItem(ItemStack stack, CollectorBlockEntity collector, Level level) {
         if (level instanceof ServerLevel serverLevel) {
             CompoundTag tag = new CompoundTag();
