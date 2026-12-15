@@ -3,11 +3,11 @@ package com.misterd.mobflowutilities.gui.custom;
 import com.misterd.mobflowutilities.MobFlowUtilities;
 import com.misterd.mobflowutilities.client.renderer.FanWireframeRenderer;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -71,11 +71,11 @@ public class FanScreen extends AbstractContainerScreen<FanMenu> {
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractContents(GuiGraphicsExtractor graphics) {
         this.syncFromBlockEntity();
-        graphics.blit(RenderPipelines.GUI_TEXTURED, GUI_TEXTURE,
+        graphics.blit(GuiPipeline.TEXTURED, GUI_TEXTURE,
                 this.leftPos, this.topPos, 0.0F, 0.0F,
                 this.imageWidth, this.imageHeight, 256, 256);
-        super.extractContents(graphics, mouseX, mouseY, partialTick);
+        super.extractContents(graphics);
     }
 }

@@ -6,12 +6,12 @@ import com.misterd.mobflowutilities.network.ConfigPacket;
 import com.misterd.mobflowutilities.util.MFUExperienceUtils;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
@@ -268,15 +268,15 @@ public class CollectorScreen extends AbstractContainerScreen<CollectorMenu> {
     private void renderXPCollectionToggle(GuiGraphicsExtractor graphics, int x, int y) {
         Identifier toggleHandle = Identifier.fromNamespaceAndPath("mobflowutilities", "toggle_scroller_handle");
         int handleX = this.xpCollectionEnabled ? x + 18 : x + 8;
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, toggleHandle, handleX, y + 111, 6, 10);
+        graphics.blitSprite(GuiPipeline.TEXTURED, toggleHandle, handleX, y + 111, 6, 10);
     }
 
     private void renderXPDisplay(GuiGraphicsExtractor graphics, int x, int y) {
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, XP_BAR_BG, x + 7, y + 137, 162, 5);
+        graphics.blitSprite(GuiPipeline.TEXTURED, XP_BAR_BG, x + 7, y + 137, 162, 5);
 
         int progress = (int) (MFUExperienceUtils.getProgressToNextLevel(this.storedXP) * 162.0F);
         if (progress > 0) {
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, XP_BAR_PROGRESS, 162, 5, 0, 0, x + 7, y + 137, progress, 5);
+            graphics.blitSprite(GuiPipeline.TEXTURED, XP_BAR_PROGRESS, 162, 5, 0, 0, x + 7, y + 137, progress, 5);
         }
 
         var pose = graphics.pose();
@@ -307,19 +307,19 @@ public class CollectorScreen extends AbstractContainerScreen<CollectorMenu> {
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractContents(GuiGraphicsExtractor graphics) {
         this.syncFromBlockEntity();
-        graphics.blit(RenderPipelines.GUI_TEXTURED, GUI_TEXTURE,
+        graphics.blit(GuiPipeline.TEXTURED, GUI_TEXTURE,
                 this.leftPos, this.topPos, 0.0F, 0.0F,
                 this.imageWidth, this.imageHeight, 256, 256);
         this.renderOffsetValues(graphics, this.leftPos, this.topPos);
         this.renderXPCollectionToggle(graphics, this.leftPos, this.topPos);
         this.renderXPDisplay(graphics, this.leftPos, this.topPos);
-        super.extractContents(graphics, mouseX, mouseY, partialTick);
+        super.extractContents(graphics);
+        extractCustomTooltips(graphics, graphics.mouseX(), graphics.mouseY());
     }
 
-    @Override
-    protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    protected void extractCustomTooltips(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         int x = (this.width - this.imageWidth) / 2;
         int y = (this.height - this.imageHeight) / 2;
 
@@ -347,10 +347,7 @@ public class CollectorScreen extends AbstractContainerScreen<CollectorMenu> {
         }
         if (mouseX >= x + 192 && mouseX <= x + 204 && mouseY >= y + 112 && mouseY <= y + 120) {
             graphics.setComponentTooltipForNextFrame(this.font, List.of(Component.translatable("tooltip.mobflowutilities.collector.offset.east_west.value", this.eastWestOffset)), mouseX, mouseY);
-            return;
         }
-
-        super.extractTooltip(graphics, mouseX, mouseY);
     }
 
     @Override

@@ -6,6 +6,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredBlock;
@@ -21,49 +22,49 @@ public class MFUBlocks {
                     .setId(ResourceKey.create(Registries.BLOCK, id))
                     .strength(3F, 6F)
                     .requiresCorrectToolForDrops()
-                    .sound(SoundType.DEEPSLATE)));
+                    .sound(BlockSoundSets.DEEPSLATE)));
 
     public static final DeferredBlock<Block> FASTER_FLOW_PAD = registerBlock("flow_pad_faster",
             id -> new FasterFlowPadBlock(BlockBehaviour.Properties.of()
                     .setId(ResourceKey.create(Registries.BLOCK, id))
                     .strength(3F, 6F)
                     .requiresCorrectToolForDrops()
-                    .sound(SoundType.DEEPSLATE)));
+                    .sound(BlockSoundSets.DEEPSLATE)));
 
     public static final DeferredBlock<Block> FASTEST_FLOW_PAD = registerBlock("flow_pad_fastest",
             id -> new FastestFlowPadBlock(BlockBehaviour.Properties.of()
                     .setId(ResourceKey.create(Registries.BLOCK, id))
                     .strength(3F, 6F)
                     .requiresCorrectToolForDrops()
-                    .sound(SoundType.DEEPSLATE)));
+                    .sound(BlockSoundSets.DEEPSLATE)));
 
     public static final DeferredBlock<Block> DAMAGE_PAD = registerBlock("damage_pad",
             id -> new DamagePadBlock(BlockBehaviour.Properties.of()
                     .setId(ResourceKey.create(Registries.BLOCK, id))
                     .strength(3F, 6F)
                     .requiresCorrectToolForDrops()
-                    .sound(SoundType.DEEPSLATE)));
+                    .sound(BlockSoundSets.DEEPSLATE)));
 
     public static final DeferredBlock<Block> DARK_DIRT = registerBlock("dark_dirt",
             id -> new DarkDirtBlock(BlockBehaviour.Properties.of()
                     .setId(ResourceKey.create(Registries.BLOCK, id))
                     .strength(1.5F, 6F)
                     .requiresCorrectToolForDrops()
-                    .sound(SoundType.GRASS)));
+                    .sound(BlockSoundSets.GRASS)));
 
     public static final DeferredBlock<Block> GLIMMER_GRASS = registerBlock("glimmer_grass",
             id -> new GlimmerGrassBlock(BlockBehaviour.Properties.of()
                     .setId(ResourceKey.create(Registries.BLOCK, id))
                     .strength(1.5F, 6F)
                     .requiresCorrectToolForDrops()
-                    .sound(SoundType.GRASS)));
+                    .sound(BlockSoundSets.GRASS)));
 
     public static final DeferredBlock<Block> DARK_GLASS = registerBlock("dark_glass",
             id -> new DarkGlassBlock(BlockBehaviour.Properties.of()
                     .setId(ResourceKey.create(Registries.BLOCK, id))
                     .strength(2.0F, 5000000.0F)
                     .requiresCorrectToolForDrops()
-                    .sound(SoundType.GLASS)
+                    .sound(BlockSoundSets.GLASS)
                     .noOcclusion()));
 
     public static final DeferredBlock<Block> GLIMMER_LAMP = registerBlock("glimmer_lamp",
@@ -71,7 +72,7 @@ public class MFUBlocks {
                     .setId(ResourceKey.create(Registries.BLOCK, id))
                     .strength(2.0F, 3.0F)
                     .requiresCorrectToolForDrops()
-                    .sound(SoundType.GLASS)
+                    .sound(BlockSoundSets.GLASS)
                     .lightLevel(state -> state.getValue(GlimmerLampBlock.LIT) ? 15 : 0)));
 
     public static final DeferredBlock<Block> COLLECTOR = registerBlock("collector",
@@ -79,7 +80,7 @@ public class MFUBlocks {
                     .setId(ResourceKey.create(Registries.BLOCK, id))
                     .strength(3F, 6F)
                     .requiresCorrectToolForDrops()
-                    .sound(SoundType.STONE)
+                    .sound(BlockSoundSets.STONE)
                     .noLootTable()
                     .noOcclusion()));
 
@@ -88,7 +89,7 @@ public class MFUBlocks {
                     .setId(ResourceKey.create(Registries.BLOCK, id))
                     .strength(3F, 6F)
                     .requiresCorrectToolForDrops()
-                    .sound(SoundType.STONE)
+                    .sound(BlockSoundSets.STONE)
                     .noOcclusion()));
 
     public static final DeferredBlock<Block> FAN = registerBlock("fan",
@@ -96,7 +97,7 @@ public class MFUBlocks {
                     .setId(ResourceKey.create(Registries.BLOCK, id))
                     .strength(3F, 6F)
                     .requiresCorrectToolForDrops()
-                    .sound(SoundType.STONE)
+                    .sound(BlockSoundSets.STONE)
                     .noOcclusion()));
 
     public static final DeferredBlock<Block> GENESIS_CHAMBER = registerBlock("genesis_chamber",
@@ -104,7 +105,7 @@ public class MFUBlocks {
                     .setId(ResourceKey.create(Registries.BLOCK, id))
                     .strength(2.0F)
                     .requiresCorrectToolForDrops()
-                    .sound(SoundType.STONE)
+                    .sound(BlockSoundSets.STONE)
                     .noOcclusion()));
 
     public static final DeferredBlock<Block> GIGATANK = registerBlock("gigatank",
@@ -112,7 +113,7 @@ public class MFUBlocks {
                     .setId(ResourceKey.create(Registries.BLOCK, id))
                     .strength(2.0F)
                     .requiresCorrectToolForDrops()
-                    .sound(SoundType.STONE)
+                    .sound(BlockSoundSets.STONE)
                     .noLootTable()
                     .noOcclusion()));
 
@@ -121,7 +122,7 @@ public class MFUBlocks {
                     .setId(ResourceKey.create(Registries.BLOCK, id))
                     .strength(2.0F)
                     .requiresCorrectToolForDrops()
-                    .sound(SoundType.STONE)
+                    .sound(BlockSoundSets.STONE)
                     .noOcclusion()));
 
     private static <T extends Block> DeferredBlock<T> registerBlock(String name, Function<Identifier, T> factory) {

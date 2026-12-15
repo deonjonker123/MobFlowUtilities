@@ -1,13 +1,13 @@
 package com.misterd.mobflowutilities.blockentity.custom;
 
-import com.misterd.mobflowutilities.config.Config;
 import com.misterd.mobflowutilities.blockentity.MFUBlockEntities;
+import com.misterd.mobflowutilities.config.Config;
 import com.misterd.mobflowutilities.gui.custom.GenesisInfuserMenu;
 import com.misterd.mobflowutilities.item.MFUItems;
 import com.misterd.mobflowutilities.util.MFUTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -418,7 +418,7 @@ public class GenesisInfuserBlockEntity extends BlockEntity implements MenuProvid
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         return saveWithoutMetadata(registries);
     }
 }

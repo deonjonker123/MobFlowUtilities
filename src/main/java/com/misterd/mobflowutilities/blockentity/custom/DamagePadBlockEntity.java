@@ -4,7 +4,7 @@ import com.misterd.mobflowutilities.block.custom.DamagePadBlock;
 import com.misterd.mobflowutilities.blockentity.MFUBlockEntities;
 import com.misterd.mobflowutilities.util.FakePlayerHandler;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -237,7 +237,7 @@ public class DamagePadBlockEntity extends BlockEntity {
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         CompoundTag tag = super.getUpdateTag(registries);
         if (controllerPos != null) tag.putLong("controllerPos", controllerPos.asLong());
         if (placer != null) tag.putString("placer", placer.toString());

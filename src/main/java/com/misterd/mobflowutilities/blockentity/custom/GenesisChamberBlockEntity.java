@@ -1,14 +1,14 @@
 package com.misterd.mobflowutilities.blockentity.custom;
 
 import com.misterd.mobflowutilities.block.MFUBlocks;
-import com.misterd.mobflowutilities.config.Config;
 import com.misterd.mobflowutilities.blockentity.MFUBlockEntities;
+import com.misterd.mobflowutilities.config.Config;
 import com.misterd.mobflowutilities.gui.custom.GenesisChamberMenu;
 import com.misterd.mobflowutilities.item.MFUItems;
 import com.misterd.mobflowutilities.util.MFUTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -18,21 +18,18 @@ import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Containers;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.SimpleContainer;
-import net.minecraft.world.Difficulty;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.MobCategory;
-import net.minecraft.world.inventory.ContainerData;
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.component.CookingFuel;
+import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -47,11 +44,11 @@ import net.minecraft.world.level.storage.loot.providers.number.ints.ResolvableIn
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.loot.NeoForgeLootContextParams;
+import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
-import net.neoforged.neoforge.transfer.ResourceHandler;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -298,8 +295,8 @@ public class GenesisChamberBlockEntity extends BlockEntity implements MenuProvid
 
     private boolean canOperate() {
         ItemStack egg = getStack(SLOT_EGG);
-        if (!(egg.getItem() instanceof SpawnEggItem spawnEgg)) return false;
-        EntityType<?> type = spawnEgg.getType(egg);
+        if (!(egg.getItem() instanceof SpawnEggItem)) return false;
+        EntityType<?> type = TypedEntityData.getType(egg);
         if (type == null) return false;
         if (type.builtInRegistryHolder().is(MFUTags.Entities.GENESIS_CHAMBER_BLACKLIST)) return false;
         return !(level.getDifficulty() == Difficulty.PEACEFUL && type.getCategory() == MobCategory.MONSTER);
@@ -318,8 +315,8 @@ public class GenesisChamberBlockEntity extends BlockEntity implements MenuProvid
     private boolean attemptSpawn() {
         ServerLevel serverLevel = (ServerLevel) level;
         ItemStack egg = getStack(SLOT_EGG);
-        if (!(egg.getItem() instanceof SpawnEggItem spawnEgg)) return false;
-        EntityType<?> type = spawnEgg.getType(egg);
+        if (!(egg.getItem() instanceof SpawnEggItem)) return false;
+        EntityType<?> type = TypedEntityData.getType(egg);
         if (type == null) return false;
 
         List<BlockPos> valid = getValidSpawnPositions();
@@ -448,7 +445,7 @@ public class GenesisChamberBlockEntity extends BlockEntity implements MenuProvid
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         return saveWithoutMetadata(registries);
     }
 }

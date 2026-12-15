@@ -111,12 +111,12 @@ public class ControllerMenu extends AbstractContainerMenu {
     private void addPlayerInventory(Inventory inv) {
         for (int row = 0; row < 3; row++)
             for (int col = 0; col < 9; col++)
-                addSlot(new Slot(inv, col + row * 9 + 9, 8 + col * 18, 51 + row * 18));
+                addSlot(new Slot(inv, col + row * 9 + 9, 8 + col * 18, 51 + row * 18, Slot.Section.INVENTORY));
     }
 
     private void addPlayerHotbar(Inventory inv) {
         for (int i = 0; i < 9; i++)
-            addSlot(new Slot(inv, i, 8 + i * 18, 110));
+            addSlot(new Slot(inv, i, 8 + i * 18, 110, Slot.Section.HOTBAR));
     }
 
     private static class ControllerSlot extends Slot {
@@ -125,7 +125,7 @@ public class ControllerMenu extends AbstractContainerMenu {
         private final Item allowedItem;
 
         ControllerSlot(ControllerBlockEntity be, int index, int x, int y, Item allowedItem) {
-            super(new SimpleContainer(be.inventory.size()), index, x, y);
+            super(new SimpleContainer(be.inventory.size()), index, x, y, Section.CONTAINER);
             this.be = be;
             this.index = index;
             this.allowedItem = allowedItem;

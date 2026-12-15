@@ -1,26 +1,26 @@
 package com.misterd.mobflowutilities.gui.custom;
 
 import com.misterd.mobflowutilities.MobFlowUtilities;
+import com.misterd.mobflowutilities.blockentity.custom.GenesisChamberBlockEntity;
 import com.misterd.mobflowutilities.client.renderer.GenesisChamberWireframeRenderer;
 import com.misterd.mobflowutilities.network.ConfigPacket;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.WidgetSprites;
-import com.misterd.mobflowutilities.blockentity.custom.GenesisChamberBlockEntity;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.gui.screens.social.EntityPortraitWidget;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.item.component.TypedEntityData;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 import java.util.List;
@@ -194,16 +194,17 @@ public class GenesisChamberScreen extends AbstractContainerScreen<GenesisChamber
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractContents(GuiGraphicsExtractor graphics) {
         this.syncFromBlockEntity();
-        graphics.blit(RenderPipelines.GUI_TEXTURED, GUI_TEXTURE,
+        graphics.blit(GuiPipeline.TEXTURED, GUI_TEXTURE,
                 this.leftPos, this.topPos, 0.0F, 0.0F,
                 this.imageWidth, this.imageHeight, 256, 256);
         this.renderBurnProgress(graphics);
-        this.renderMobPreview(graphics, mouseX, mouseY);
+        this.renderMobPreview(graphics);
         this.renderRedstoneToggle(graphics);
         this.renderOffsetValues(graphics);
-        super.extractContents(graphics, mouseX, mouseY, partialTick);
+        super.extractContents(graphics);
+        this.extractCustomTooltips(graphics, graphics.mouseX(), graphics.mouseY());
     }
 
     private void renderBurnProgress(GuiGraphicsExtractor graphics) {
@@ -211,7 +212,7 @@ public class GenesisChamberScreen extends AbstractContainerScreen<GenesisChamber
         if (scaledBurn > 0) {
             int progress = (int) (13.0 * scaledBurn / GenesisChamberBlockEntity.BURN_SCALE);
             if (progress > 0) {
-                graphics.blit(RenderPipelines.GUI_TEXTURED, GUI_TEXTURE,
+                graphics.blit(GuiPipeline.TEXTURED, GUI_TEXTURE,
                         this.leftPos + 81, this.topPos + 50 + (13 - progress),
                         176.0F, (float) (13 - progress),
                         14, progress, 256, 256);
@@ -219,24 +220,23 @@ public class GenesisChamberScreen extends AbstractContainerScreen<GenesisChamber
         }
     }
 
-    private void renderMobPreview(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    private void renderMobPreview(GuiGraphicsExtractor graphics) {
         if (this.menu.blockEntity == null) return;
         ItemStack eggStack = this.menu.blockEntity.getStack(0);
-        if (!(eggStack.getItem() instanceof SpawnEggItem spawnEgg)) return;
-        EntityType<?> entityType = spawnEgg.getType(eggStack);
+        if (!(eggStack.getItem() instanceof SpawnEggItem)) return;
+        EntityType<?> entityType = TypedEntityData.getType(eggStack);
         if (entityType == null) return;
         Entity entity = this.menu.blockEntity.getOrCreateRenderedEntity(entityType);
-        if (!(entity instanceof LivingEntity living)) return;
+        if (entity == null) return;
 
         int centerX = this.leftPos + 25;
         int centerY = this.topPos + 26;
-        InventoryScreen.extractEntityInInventoryFollowsMouse(
+        EntityPortraitWidget.extractEntityInInventoryFollowsMouse(
                 graphics,
                 centerX - 17, centerY - 8,
                 centerX + 17, centerY + 38,
-                17, 0.0625F,
-                mouseX, mouseY,
-                living
+                17.0F, 0.0625F,
+                entity
         );
     }
 
@@ -244,7 +244,7 @@ public class GenesisChamberScreen extends AbstractContainerScreen<GenesisChamber
         Identifier sprite = this.requiresRedstone
                 ? Identifier.fromNamespaceAndPath("mobflowutilities", "redstone_required_btn")
                 : Identifier.fromNamespaceAndPath("mobflowutilities", "no_redstone_required_btn");
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, this.leftPos + 55, this.topPos + 73, 12, 12);
+        graphics.blitSprite(GuiPipeline.TEXTURED, sprite, this.leftPos + 55, this.topPos + 73, 12, 12);
     }
 
     private void renderOffsetValues(GuiGraphicsExtractor graphics) {
@@ -265,17 +265,12 @@ public class GenesisChamberScreen extends AbstractContainerScreen<GenesisChamber
         pose.popMatrix();
     }
 
-    @Override
-    protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        int x = (this.width - this.imageWidth) / 2;
-        int y = (this.height - this.imageHeight) / 2;
-        if (mouseX >= x + 55 && mouseX <= x + 67 && mouseY >= y + 73 && mouseY <= y + 85) {
+    private void extractCustomTooltips(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        if (mouseX >= this.leftPos + 55 && mouseX <= this.leftPos + 67 && mouseY >= this.topPos + 73 && mouseY <= this.topPos + 85) {
             Component tooltipText = this.requiresRedstone
                     ? Component.translatable("tooltip.mobflowutilities.genesis_chamber.redstone_required")
                     : Component.translatable("tooltip.mobflowutilities.genesis_chamber.no_redstone_required");
             graphics.setComponentTooltipForNextFrame(this.font, List.of(tooltipText), mouseX, mouseY);
-            return;
         }
-        super.extractTooltip(graphics, mouseX, mouseY);
     }
 }

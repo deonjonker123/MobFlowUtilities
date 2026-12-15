@@ -43,16 +43,15 @@ public class FluidTagBucketIngredient implements ICustomIngredient {
     @Override
     public Stream<Holder<Item>> items() {
         return tagContents()
-                .map(h -> h.value().getBucket())
+                .map(h -> BuiltInRegistries.ITEM.getValue(h.value().getBucket()))
                 .filter(item -> item != null && item != Items.AIR)
-                .map(Item::builtInRegistryHolder);
+                .map(BuiltInRegistries.ITEM::wrapAsHolder);
     }
 
     @Override
     public boolean test(ItemStack stack) {
         if (stack.isEmpty()) return false;
-        Item stackItem = stack.getItem();
-        return tagContents().anyMatch(h -> h.value().getBucket() == stackItem);
+        return tagContents().anyMatch(h -> stack.typeHolder().is(h.value().getBucket()));
     }
 
     @Override

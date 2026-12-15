@@ -15,7 +15,6 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.gameevent.GameEvent;
 
 import java.util.List;
 
@@ -59,7 +58,7 @@ public class GloomSporeItem extends Item {
         }
 
         if (blocksConverted > 0) {
-            level.playSound(null, clickedPos, SoundEvents.SOUL_SAND_PLACE, SoundSource.BLOCKS, 2.0F, 1.0F);
+            SoundEvents.SOUL_SAND.placeSound().ifPresent(sound -> level.playSound(null, clickedPos, sound.value(), SoundSource.BLOCKS, 2.0F, 1.0F));
             stack.shrink(1);
             return InteractionResult.SUCCESS;
         }

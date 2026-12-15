@@ -1,9 +1,5 @@
 package com.misterd.mobflowutilities.item.custom;
 
-import java.util.List;
-import java.util.Optional;
-import java.util.function.Consumer;
-
 import com.misterd.mobflowutilities.component.MFUDataComponents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -14,6 +10,9 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
+
+import java.util.Optional;
+import java.util.function.Consumer;
 
 public class GeneSampleVialItem extends Item {
 

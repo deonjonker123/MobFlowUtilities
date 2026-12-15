@@ -5,6 +5,8 @@ import com.misterd.mobflowutilities.blockentity.custom.GenesisInfuserBlockEntity
 import com.misterd.mobflowutilities.util.MFUTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -16,6 +18,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -38,7 +41,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.jetbrains.annotations.Nullable;
@@ -119,7 +122,7 @@ public class GenesisInfuserBlock extends BaseEntityBlock {
         if (level.isClientSide()) return InteractionResult.SUCCESS;
         if (!(level.getBlockEntity(pos) instanceof GenesisInfuserBlockEntity infuser)) return InteractionResult.SUCCESS;
 
-        if (stack.getItem() instanceof BucketItem bucketItem && isExperienceFluid(bucketItem.content)) {
+        if (stack.getItem() instanceof BucketItem bucketItem && isExperienceFluid(bucketItem.getContent())) {
             if (tryFillFromBucket(infuser, bucketItem, player, stack, level, pos)) return InteractionResult.SUCCESS;
         }
 
@@ -128,9 +131,18 @@ public class GenesisInfuserBlock extends BaseEntityBlock {
         }
 
         if (player instanceof ServerPlayer serverPlayer) {
-            serverPlayer.openMenu(new SimpleMenuProvider(infuser, Component.translatable("gui.mobflowutilities.genesis_infuser")), pos);
+            openGui(serverPlayer, infuser, pos);
         }
         return InteractionResult.SUCCESS;
+    }
+
+    private static void openGui(ServerPlayer player, GenesisInfuserBlockEntity infuser, BlockPos pos) {
+        player.openMenu(new SimpleMenuProvider(infuser, Component.translatable("gui.mobflowutilities.genesis_infuser")) {
+            @Override
+            public void writeClientSideData(AbstractContainerMenu menu, RegistryFriendlyByteBuf buffer) {
+                buffer.writeBlockPos(pos);
+            }
+        });
     }
 
     private static boolean isExperienceFluid(Fluid fluid) {
@@ -138,10 +150,10 @@ public class GenesisInfuserBlock extends BaseEntityBlock {
     }
 
     private boolean tryFillFromBucket(GenesisInfuserBlockEntity infuser, BucketItem bucketItem, Player player, ItemStack stack, Level level, BlockPos pos) {
-        FluidResource res = FluidResource.of(bucketItem.content);
+        FluidResource res = FluidResource.of(bucketItem.getContent());
         try (Transaction tx = Transaction.openRoot()) {
-            int filled = infuser.tank.insert(0, res, FluidType.BUCKET_VOLUME, tx);
-            if (filled != FluidType.BUCKET_VOLUME) return false;
+            int filled = infuser.tank.insert(0, res, FluidInstance.BUCKET_VOLUME, tx);
+            if (filled != FluidInstance.BUCKET_VOLUME) return false;
             tx.commit();
         }
         if (!player.isCreative()) {
@@ -158,12 +170,12 @@ public class GenesisInfuserBlock extends BaseEntityBlock {
         if (res.isEmpty()) return false;
 
         Fluid fluid = res.getFluid();
-        Item bucket = fluid.getBucket();
-        if (bucket == Items.AIR) return false;
+        Item bucket = BuiltInRegistries.ITEM.getValue(fluid.getBucket());
+        if (bucket == null || bucket == Items.AIR) return false;
 
         try (Transaction tx = Transaction.openRoot()) {
-            int drained = infuser.tank.extract(0, res, FluidType.BUCKET_VOLUME, tx);
-            if (drained != FluidType.BUCKET_VOLUME) return false;
+            int drained = infuser.tank.extract(0, res, FluidInstance.BUCKET_VOLUME, tx);
+            if (drained != FluidInstance.BUCKET_VOLUME) return false;
             tx.commit();
         }
         if (!player.isCreative()) {
@@ -178,7 +190,7 @@ public class GenesisInfuserBlock extends BaseEntityBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
         if (!level.isClientSide() && level.getBlockEntity(pos) instanceof GenesisInfuserBlockEntity infuser && player instanceof ServerPlayer serverPlayer) {
-            serverPlayer.openMenu(new SimpleMenuProvider(infuser, Component.translatable("gui.mobflowutilities.genesis_infuser")), pos);
+            openGui(serverPlayer, infuser, pos);
         }
         return InteractionResult.SUCCESS;
     }

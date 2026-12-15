@@ -17,6 +17,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -53,9 +54,9 @@ public class GenesisChamberBlockEntityRenderer implements BlockEntityRenderer<Ge
         state.entityRenderer = null;
 
         ItemStack eggStack = blockEntity.getStack(0);
-        if (!(eggStack.getItem() instanceof SpawnEggItem spawnEgg)) return;
+        if (!(eggStack.getItem() instanceof SpawnEggItem)) return;
 
-        EntityType<?> type = spawnEgg.getType(eggStack);
+        EntityType<?> type = TypedEntityData.getType(eggStack);
         if (type == null) return;
 
         Entity entity = blockEntity.getOrCreateRenderedEntity(type);

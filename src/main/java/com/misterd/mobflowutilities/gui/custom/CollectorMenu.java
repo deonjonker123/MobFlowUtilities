@@ -141,12 +141,12 @@ public class CollectorMenu extends AbstractContainerMenu {
     private void addPlayerInventory(Inventory inv) {
         for (int row = 0; row < 3; row++)
             for (int col = 0; col < 9; col++)
-                addSlot(new Slot(inv, col + row * 9 + 9, 37 + col * 18, 159 + row * 18));
+                addSlot(new Slot(inv, col + row * 9 + 9, 37 + col * 18, 159 + row * 18, Slot.Section.INVENTORY));
     }
 
     private void addPlayerHotbar(Inventory inv) {
         for (int i = 0; i < 9; i++)
-            addSlot(new Slot(inv, i, 37 + i * 18, 218));
+            addSlot(new Slot(inv, i, 37 + i * 18, 218, Slot.Section.HOTBAR));
     }
 
     private static class CollectorSlot extends Slot {
@@ -155,7 +155,7 @@ public class CollectorMenu extends AbstractContainerMenu {
         private final Item allowedItem;
 
         CollectorSlot(CollectorBlockEntity be, int index, int x, int y, Item allowedItem) {
-            super(new SimpleContainer(be.inventory.size()), index, x, y);
+            super(new SimpleContainer(be.inventory.size()), index, x, y, Section.CONTAINER);
             this.be = be;
             this.index = index;
             this.allowedItem = allowedItem;

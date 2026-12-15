@@ -2,7 +2,7 @@ package com.misterd.mobflowutilities.blockentity.custom;
 
 import com.misterd.mobflowutilities.blockentity.MFUBlockEntities;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
@@ -15,8 +15,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
@@ -39,7 +39,7 @@ public class GigaTankBlockEntity extends BlockEntity {
     }
 
     public boolean canFillBucket() {
-        return tank.getAmountAsInt(0) >= FluidType.BUCKET_VOLUME;
+        return tank.getAmountAsInt(0) >= FluidInstance.BUCKET_VOLUME;
     }
 
     public int getFluidAmount() {
@@ -110,7 +110,7 @@ public class GigaTankBlockEntity extends BlockEntity {
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         return saveCustomOnly(registries);
     }
 }

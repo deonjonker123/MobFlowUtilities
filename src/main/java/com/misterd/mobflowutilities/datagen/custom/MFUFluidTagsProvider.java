@@ -23,7 +23,6 @@ public class MFUFluidTagsProvider extends FluidTagsProvider {
     @Override
     protected void addTags(HolderLookup.Provider registries) {
         tag(MFUTags.Fluids.EXPERIENCE)
-                .add(key(MFUFluids.LIQUID_XP_SOURCE.get()))
-                .add(key(MFUFluids.LIQUID_XP_FLOWING.get()));
+                .add(key(MFUFluids.LIQUID_XP.get()));
     }
 }

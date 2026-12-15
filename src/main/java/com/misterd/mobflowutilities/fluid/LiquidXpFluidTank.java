@@ -26,7 +26,7 @@ public class LiquidXpFluidTank implements ResourceHandler<FluidResource> {
     @Override
     public FluidResource getResource(int index) {
         if (collector.getStoredXP() <= 0) return FluidResource.EMPTY;
-        return FluidResource.of(MFUFluids.LIQUID_XP_SOURCE.get());
+        return FluidResource.of(MFUFluids.LIQUID_XP.get());
     }
 
     @Override
@@ -44,7 +44,7 @@ public class LiquidXpFluidTank implements ResourceHandler<FluidResource> {
     @Override
     public boolean isValid(int index, FluidResource resource) {
         if (resource.isEmpty()) return true;
-        return resource.is(MFUFluids.LIQUID_XP_SOURCE.get());
+        return resource.is(MFUFluids.LIQUID_XP.get());
     }
 
     @Override
@@ -61,7 +61,7 @@ public class LiquidXpFluidTank implements ResourceHandler<FluidResource> {
     @Override
     public int extract(int index, FluidResource resource, int amount, TransactionContext transaction) {
         TransferPreconditions.checkNonEmptyNonNegative(resource, amount);
-        if (!resource.is(MFUFluids.LIQUID_XP_SOURCE.get())) return 0;
+        if (!resource.is(MFUFluids.LIQUID_XP.get())) return 0;
         int drainable = amount - (amount % MB_PER_XP);
         if (drainable <= 0) return 0;
         int xpNeeded = drainable / MB_PER_XP;

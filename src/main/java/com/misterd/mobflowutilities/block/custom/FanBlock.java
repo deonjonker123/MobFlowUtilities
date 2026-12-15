@@ -5,6 +5,7 @@ import com.misterd.mobflowutilities.blockentity.custom.FanBlockEntity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -14,6 +15,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
@@ -86,7 +88,12 @@ public class FanBlock extends BaseEntityBlock {
                 player.openMenu(new SimpleMenuProvider(
                         (id, playerInventory, p) -> fan.createMenu(id, playerInventory, p),
                         Component.translatable("gui.mobflowutilities.fan")
-                ), pos);
+                ) {
+                    @Override
+                    public void writeClientSideData(AbstractContainerMenu menu, RegistryFriendlyByteBuf buffer) {
+                        buffer.writeBlockPos(pos);
+                    }
+                });
             }
         }
         return InteractionResult.SUCCESS;

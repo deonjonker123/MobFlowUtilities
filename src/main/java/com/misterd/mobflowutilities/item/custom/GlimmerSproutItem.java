@@ -58,7 +58,7 @@ public class GlimmerSproutItem extends Item {
         }
 
         if (blocksConverted > 0) {
-            level.playSound(null, clickedPos, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.BLOCKS, 2.0F, 1.0F);
+            SoundEvents.AMETHYST_CLUSTER.breakSound().ifPresent(sound -> level.playSound(null, clickedPos, sound.value(), SoundSource.BLOCKS, 2.0F, 1.0F));
             stack.shrink(1);
             return InteractionResult.SUCCESS;
         }

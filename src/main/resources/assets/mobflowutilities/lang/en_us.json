@@ -106,7 +106,7 @@
   "menu.mobflowutilities.collector": "Collector",
   "menu.mobflowutilities.controller": "Controller",
 
-  "fluid_type.mobflowutilities.liquid_xp": "Liquid XP",
+  "fluid.mobflowutilities.liquid_xp": "Liquid XP",
   "block.mobflowutilities.liquid_xp_block": "Liquid XP",
   "item.mobflowutilities.liquid_xp_bucket": "Liquid XP Bucket",
 

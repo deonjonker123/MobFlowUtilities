@@ -1,6 +1,7 @@
 package com.misterd.mobflowutilities;
 
 import com.misterd.mobflowutilities.block.MFUBlocks;
+import com.misterd.mobflowutilities.blockentity.MFUBlockEntities;
 import com.misterd.mobflowutilities.client.MobCatcherOccupiedProperty;
 import com.misterd.mobflowutilities.client.renderer.ber.FanBlockEntityRenderer;
 import com.misterd.mobflowutilities.client.renderer.ber.GenesisChamberBlockEntityRenderer;
@@ -8,7 +9,6 @@ import com.misterd.mobflowutilities.client.renderer.ber.GenesisInfuserBlockEntit
 import com.misterd.mobflowutilities.client.renderer.ber.GigaTankBlockEntityRenderer;
 import com.misterd.mobflowutilities.component.MFUDataComponents;
 import com.misterd.mobflowutilities.config.Config;
-import com.misterd.mobflowutilities.blockentity.MFUBlockEntities;
 import com.misterd.mobflowutilities.fluid.MFUFluids;
 import com.misterd.mobflowutilities.gui.MFUMenuTypes;
 import com.misterd.mobflowutilities.gui.custom.*;
@@ -16,10 +16,18 @@ import com.misterd.mobflowutilities.item.MFUCreativeTab;
 import com.misterd.mobflowutilities.item.MFUItems;
 import com.misterd.mobflowutilities.network.MFUNetwork;
 import com.misterd.mobflowutilities.recipe.MFURecipeSerializers;
-import com.mojang.logging.LogUtils;
+import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.client.renderer.block.FluidModel;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -28,18 +36,18 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.neoforged.neoforge.client.event.*;
+import net.neoforged.neoforge.client.event.ModelEvent;
+import net.neoforged.neoforge.client.event.RegisterFluidModelsEvent;
 import net.neoforged.neoforge.client.fluid.FluidTintSources;
 import net.neoforged.neoforge.client.model.standalone.SimpleUnbakedStandaloneModel;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
-import org.slf4j.Logger;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 @Mod(MobFlowUtilities.MODID)
 public class MobFlowUtilities {
     public static final String MODID = "mobflowutilities";
-
-    public static final Logger LOGGER = LogUtils.getLogger();
 
     public MobFlowUtilities(IEventBus modEventBus, ModContainer modContainer) {
 
@@ -76,30 +84,36 @@ public class MobFlowUtilities {
         }
 
         @SubscribeEvent
-        public static void registerParticleFactories(RegisterParticleProvidersEvent event) {
-
+        public static void registerClientObjects(RegisterEvent event) {
+            event.register(ClientRegistries.BLOCK_ENTITY_RENDERER, helper -> {
+                ber(helper, "genesis_chamber_be", GenesisChamberBlockEntityRenderer::new);
+                ber(helper, "giga_tank_be", GigaTankBlockEntityRenderer::new);
+                ber(helper, "genesis_infuser_be", GenesisInfuserBlockEntityRenderer::new);
+                ber(helper, "fan_be", FanBlockEntityRenderer::new);
+            });
+            event.register(ClientRegistries.MENU_SCREEN, helper -> {
+                screen(helper, MFUMenuTypes.COLLECTOR_MENU, CollectorScreen::new);
+                screen(helper, MFUMenuTypes.CONTROLLER_MENU, ControllerScreen::new);
+                screen(helper, MFUMenuTypes.GENESIS_CHAMBER_MENU, GenesisChamberScreen::new);
+                screen(helper, MFUMenuTypes.FAN_MENU, FanScreen::new);
+                screen(helper, MFUMenuTypes.GENESIS_INFUSER_MENU, GenesisInfuserScreen::new);
+            });
+            event.register(ClientRegistries.CONDITIONAL_ITEM_MODEL_PROPERTY_TYPE,
+                    Identifier.fromNamespaceAndPath(MODID, "mob_catcher_occupied"),
+                    () -> MobCatcherOccupiedProperty.MAP_CODEC);
         }
 
-        @SubscribeEvent
-        public static void registerBER(EntityRenderersEvent.RegisterRenderers event) {
-            event.registerBlockEntityRenderer(MFUBlockEntities.GENESIS_CHAMBER_BE.get(), GenesisChamberBlockEntityRenderer::new);
-            event.registerBlockEntityRenderer(MFUBlockEntities.GIGA_TANK_BE.get(), GigaTankBlockEntityRenderer::new);
-            event.registerBlockEntityRenderer(MFUBlockEntities.GENESIS_INFUSER_BE.get(), GenesisInfuserBlockEntityRenderer::new);
-            event.registerBlockEntityRenderer(MFUBlockEntities.FAN_BE.get(), FanBlockEntityRenderer::new);
+        private static <B extends BlockEntity, S extends BlockEntityRenderState> void ber(RegisterEvent.RegisterHelper<BlockEntityRendererProvider<?, ?>> helper, String name, BlockEntityRendererProvider<B, S> provider) {
+            helper.register(Identifier.fromNamespaceAndPath(MODID, name), provider);
+        }
+
+        private static <M extends AbstractContainerMenu, U extends Screen & MenuAccess<M>> void screen(RegisterEvent.RegisterHelper<MenuScreens.ScreenConstructor<?, ?>> helper, DeferredHolder<MenuType<?>, MenuType<M>> menu, MenuScreens.ScreenConstructor<M, U> constructor) {
+            helper.register(menu.getId(), constructor);
         }
 
         @SubscribeEvent
         public static void registerStandaloneModels(ModelEvent.RegisterStandalone event) {
             event.register(FanBlockEntityRenderer.FAN_PROP, SimpleUnbakedStandaloneModel.simpleModelWrapper(FanBlockEntityRenderer.FAN_PROP_MODEL));
-        }
-
-        @SubscribeEvent
-        public static void registerScreens(RegisterMenuScreensEvent event) {
-            event.register(MFUMenuTypes.COLLECTOR_MENU.get(), CollectorScreen::new);
-            event.register(MFUMenuTypes.CONTROLLER_MENU.get(), ControllerScreen::new);
-            event.register(MFUMenuTypes.GENESIS_CHAMBER_MENU.get(), GenesisChamberScreen::new);
-            event.register(MFUMenuTypes.FAN_MENU.get(), FanScreen::new);
-            event.register(MFUMenuTypes.GENESIS_INFUSER_MENU.get(), GenesisInfuserScreen::new);
         }
 
         @SubscribeEvent
@@ -110,15 +124,7 @@ public class MobFlowUtilities {
 
             FluidModel.Unbaked model = new FluidModel.Unbaked(still, flowing, overlay, FluidTintSources.constant(0xFF8ddcbb));
 
-            event.register(model, MFUFluids.LIQUID_XP_SOURCE, MFUFluids.LIQUID_XP_FLOWING);
-        }
-
-        @SubscribeEvent
-        public static void onRegisterConditionalItemModelProperties(RegisterConditionalItemModelPropertyEvent event) {
-            event.register(
-                    Identifier.fromNamespaceAndPath(MobFlowUtilities.MODID, "mob_catcher_occupied"),
-                    MobCatcherOccupiedProperty.MAP_CODEC
-            );
+            event.register(MFUFluids.LIQUID_XP, model);
         }
     }
 }

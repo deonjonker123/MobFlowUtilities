@@ -3,6 +3,7 @@ package com.misterd.mobflowutilities.block.custom;
 import com.misterd.mobflowutilities.blockentity.custom.GigaTankBlockEntity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -12,6 +13,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BucketItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -21,7 +23,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.BlockHitResult;
-import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.jspecify.annotations.Nullable;
@@ -60,13 +62,15 @@ public class GigaTankBlock extends BaseEntityBlock {
             }
             FluidResource res = tankEntity.getFluidResource();
             if (!res.isEmpty()) {
+                Item bucket = BuiltInRegistries.ITEM.getValue(res.getFluid().getBucket());
+                if (bucket == null || bucket == Items.AIR) return InteractionResult.FAIL;
                 try (Transaction tx = Transaction.openRoot()) {
-                    int drained = tankEntity.tank.extract(0, res, FluidType.BUCKET_VOLUME, tx);
-                    if (drained == FluidType.BUCKET_VOLUME) {
+                    int drained = tankEntity.tank.extract(0, res, FluidInstance.BUCKET_VOLUME, tx);
+                    if (drained == FluidInstance.BUCKET_VOLUME) {
                         tx.commit();
                         if (!player.isCreative()) {
                             stack.shrink(1);
-                            ItemStack filledBucket = new ItemStack(res.getFluid().getBucket());
+                            ItemStack filledBucket = new ItemStack(bucket);
                             if (!player.getInventory().add(filledBucket)) player.drop(filledBucket, false, Prediction.SERVER_ONLY);
                         }
                         level.playSound(null, pos, SoundEvents.BUCKET_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
@@ -75,9 +79,9 @@ public class GigaTankBlock extends BaseEntityBlock {
                 }
             }
         } else if (stack.getItem() instanceof BucketItem bucketItem) {
-            FluidResource res = FluidResource.of(bucketItem.content);
+            FluidResource res = FluidResource.of(bucketItem.getContent());
             try (Transaction tx = Transaction.openRoot()) {
-                int filled = tankEntity.tank.insert(0, res, FluidType.BUCKET_VOLUME, tx);
+                int filled = tankEntity.tank.insert(0, res, FluidInstance.BUCKET_VOLUME, tx);
                 if (filled > 0) {
                     tx.commit();
                     if (!player.isCreative()) {

@@ -6,6 +6,7 @@ import com.misterd.mobflowutilities.component.custom.PadWrenchData;
 import com.misterd.mobflowutilities.item.custom.PadWrenchItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -14,6 +15,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -122,7 +124,13 @@ public class ControllerBlock extends BaseEntityBlock {
         if (stack.getItem() instanceof PadWrenchItem) return InteractionResult.PASS;
         BlockEntity blockEntity = level.getBlockEntity(pos);
         if (blockEntity instanceof ControllerBlockEntity controller && !level.isClientSide() && player instanceof ServerPlayer serverPlayer) {
-            serverPlayer.openMenu(new SimpleMenuProvider(controller, Component.translatable("gui.mobflowutilities.controller")), pos);
+            serverPlayer.openMenu(new SimpleMenuProvider(controller, Component.translatable("gui.mobflowutilities.controller"))
+            {
+                @Override
+                public void writeClientSideData(AbstractContainerMenu menu, RegistryFriendlyByteBuf buffer) {
+                    buffer.writeBlockPos(pos);
+                }
+            });
             return InteractionResult.SUCCESS;
         }
         return InteractionResult.SUCCESS;

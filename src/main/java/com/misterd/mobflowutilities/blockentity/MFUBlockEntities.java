@@ -3,7 +3,7 @@ package com.misterd.mobflowutilities.blockentity;
 import com.misterd.mobflowutilities.MobFlowUtilities;
 import com.misterd.mobflowutilities.block.MFUBlocks;
 import com.misterd.mobflowutilities.blockentity.custom.*;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -15,7 +15,7 @@ import java.util.function.Supplier;
 public class MFUBlockEntities {
 
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
-            DeferredRegister.create(BuiltInRegistries.BLOCK_ENTITY_TYPE, MobFlowUtilities.MODID);
+            DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, MobFlowUtilities.MODID);
 
     public static final Supplier<BlockEntityType<ControllerBlockEntity>> CONTROLLER_BE =
             BLOCK_ENTITIES.register("controller_be",

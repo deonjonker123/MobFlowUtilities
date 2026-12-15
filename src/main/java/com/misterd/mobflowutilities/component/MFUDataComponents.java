@@ -18,7 +18,7 @@ public class MFUDataComponents {
             DATA_COMPONENT_TYPES.register("pad_wrench_data",
                     () -> DataComponentType.<PadWrenchData>builder()
                             .persistent(PadWrenchData.CODEC)
-                            .networkSynchronized(ByteBufCodecs.fromCodec(PadWrenchData.CODEC))
+                            .networkSynchronized(ByteBufCodecs.fromCodecWithRegistries(PadWrenchData.CODEC))
                             .cacheEncoding()
                             .build()
             );

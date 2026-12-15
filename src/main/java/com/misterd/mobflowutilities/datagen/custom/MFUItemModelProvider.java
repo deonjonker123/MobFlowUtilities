@@ -1,6 +1,5 @@
 package com.misterd.mobflowutilities.datagen.custom;
 
-import com.misterd.mobflowutilities.MobFlowUtilities;
 import com.misterd.mobflowutilities.client.MobCatcherOccupiedProperty;
 import com.misterd.mobflowutilities.fluid.MFUFluids;
 import com.misterd.mobflowutilities.item.MFUItems;
@@ -22,7 +21,7 @@ import java.util.stream.Stream;
 public class MFUItemModelProvider extends ModelProvider {
 
     public MFUItemModelProvider(PackOutput output) {
-        super(output, MobFlowUtilities.MODID);
+        super(output);
     }
 
     @Override

@@ -2,6 +2,7 @@ package com.misterd.mobflowutilities.recipe;
 
 import com.misterd.mobflowutilities.MobFlowUtilities;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.neoforged.bus.api.IEventBus;
@@ -14,13 +15,13 @@ import java.util.function.Supplier;
 public class MFURecipeSerializers {
 
     public static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS =
-            DeferredRegister.create(BuiltInRegistries.RECIPE_SERIALIZER, MobFlowUtilities.MODID);
+            DeferredRegister.create(Registries.RECIPE_SERIALIZER, MobFlowUtilities.MODID);
 
     public static final DeferredRegister<RecipeType<?>> RECIPE_TYPES =
-            DeferredRegister.create(BuiltInRegistries.RECIPE_TYPE, MobFlowUtilities.MODID);
+            DeferredRegister.create(Registries.RECIPE_TYPE, MobFlowUtilities.MODID);
 
     public static final DeferredRegister<IngredientType<?>> INGREDIENT_TYPES =
-            DeferredRegister.create(NeoForgeRegistries.INGREDIENT_TYPES, MobFlowUtilities.MODID);
+            DeferredRegister.create(NeoForgeRegistries.Keys.INGREDIENT_TYPES, MobFlowUtilities.MODID);
 
     public static final Supplier<RecipeSerializer<GeneticRecipe>> GENETIC_RECIPE =
             RECIPE_SERIALIZERS.register("genetic_recipe",

@@ -81,7 +81,7 @@
   "item.mobflowutilities.gene_sample_vial": "遺伝子サンプル入りバイアル",
   "menu.mobflowutilities.collector": "回収機",
   "menu.mobflowutilities.controller": "パッド操作機",
-  "fluid_type.mobflowutilities.liquid_xp": "液体XP",
+  "fluid.mobflowutilities.liquid_xp": "液体XP",
   "block.mobflowutilities.liquid_xp_block": "液体XP",
   "item.mobflowutilities.liquid_xp_bucket": "液体XP入りバケツ",
   "gui.mobflowutilities.collector": "回収機",

@@ -4,8 +4,8 @@ import com.misterd.mobflowutilities.MobFlowUtilities;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
@@ -52,13 +52,14 @@ public class GenesisInfuserScreen extends AbstractContainerScreen<GenesisInfuser
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, GUI_TEXTURE,
+    public void extractContents(GuiGraphicsExtractor graphics) {
+        graphics.blit(GuiPipeline.TEXTURED, GUI_TEXTURE,
                 this.leftPos, this.topPos, 0.0F, 0.0F,
                 this.imageWidth, this.imageHeight, 256, 256);
         this.renderTank(graphics);
         this.renderProgress(graphics);
-        super.extractContents(graphics, mouseX, mouseY, partialTick);
+        super.extractContents(graphics);
+        extractCustomTooltips(graphics, graphics.mouseX(), graphics.mouseY());
     }
 
     private void renderProgress(GuiGraphicsExtractor graphics) {
@@ -69,7 +70,7 @@ public class GenesisInfuserScreen extends AbstractContainerScreen<GenesisInfuser
         int filled = (int) ((float) PROGRESS_H * progress / maxProgress);
         if (filled <= 0) return;
 
-        graphics.blit(RenderPipelines.GUI_TEXTURED, GUI_TEXTURE,
+        graphics.blit(GuiPipeline.TEXTURED, GUI_TEXTURE,
                 this.leftPos + PROGRESS_X, this.topPos + PROGRESS_Y + PROGRESS_H - filled,
                 (float) PROGRESS_TEX_X, (float) (PROGRESS_TEX_Y + PROGRESS_H - filled),
                 PROGRESS_W, filled, 256, 256);
@@ -85,8 +86,7 @@ public class GenesisInfuserScreen extends AbstractContainerScreen<GenesisInfuser
 
         FluidStack fluidStack = resource.toStack(amount);
         FluidState fluidState = resource.getFluid().defaultFluidState();
-        FluidModel fluidModel = Minecraft.getInstance().getModelManager()
-                .getFluidStateModelSet().get(fluidState);
+        FluidModel fluidModel = Minecraft.getInstance().getModelManager().getFluidStateModelSet().get(fluidState);
         TextureAtlasSprite sprite = fluidModel.stillMaterial().sprite();
 
         FluidTintSource tintSource = fluidModel.fluidTintSource();
@@ -106,15 +106,14 @@ public class GenesisInfuserScreen extends AbstractContainerScreen<GenesisInfuser
         while (remaining > 0) {
             int drawHeight = Math.min(tileSize, remaining);
             int drawY = y - drawHeight;
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite,
+            graphics.blitSprite(GuiPipeline.TEXTURED, sprite,
                     x, drawY, TANK_W, drawHeight, colorARGB);
             remaining -= drawHeight;
             y -= drawHeight;
         }
     }
 
-    @Override
-    protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    protected void extractCustomTooltips(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         if (isOver(TANK_X, TANK_Y, TANK_W, TANK_H, mouseX, mouseY)) {
             int amount = this.menu.blockEntity != null ? this.menu.blockEntity.getFluidAmount() : 0;
             FluidResource resource = this.menu.blockEntity != null ? this.menu.blockEntity.getFluidResource() : FluidResource.EMPTY;
@@ -144,10 +143,7 @@ public class GenesisInfuserScreen extends AbstractContainerScreen<GenesisInfuser
                     Component.translatable("tooltip.mobflowutilities.genesis_infuser.progress"),
                     Component.literal(String.format("%.1f%%", pct)).withStyle(ChatFormatting.GREEN)
             ), mouseX, mouseY);
-            return;
         }
-
-        super.extractTooltip(graphics, mouseX, mouseY);
     }
 
     private boolean isOver(int wx, int wy, int ww, int wh, int mx, int my) {

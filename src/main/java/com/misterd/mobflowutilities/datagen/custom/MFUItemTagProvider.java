@@ -1,6 +1,5 @@
 package com.misterd.mobflowutilities.datagen.custom;
 
-import com.misterd.mobflowutilities.MobFlowUtilities;
 import com.misterd.mobflowutilities.item.MFUItems;
 import com.misterd.mobflowutilities.util.MFUTags;
 import net.minecraft.core.HolderLookup;
@@ -16,7 +15,7 @@ import java.util.concurrent.CompletableFuture;
 public class MFUItemTagProvider extends ItemTagsProvider {
 
     public MFUItemTagProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
-        super(output, lookupProvider, MobFlowUtilities.MODID);
+        super(output, lookupProvider);
     }
 
     private static ResourceKey<Item> key(Item item) {
