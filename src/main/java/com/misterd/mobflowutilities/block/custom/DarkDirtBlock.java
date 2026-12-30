@@ -91,19 +91,18 @@ public class DarkDirtBlock extends Block {
     }
 
     private void spawnOnce(ServerLevel level, BlockPos pos, RandomSource random) {
-        int radius = 8;
-        int searchRadius = radius * 2;
-        AABB searchBox = new AABB(pos.getX() - radius, pos.getY() - 2, pos.getZ() - radius, pos.getX() + radius, pos.getY() + 2, pos.getZ() + radius);
-        List<Mob> nearbyMobs = level.getEntitiesOfClass(Mob.class, searchBox, mob -> mob.getType().getCategory() == MobCategory.MONSTER);
-
-        if (nearbyMobs.size() >= Config.getDarkDirtMobsPerArea()) return;
-
-        int minX = pos.getX() - searchRadius;
-        int maxX = pos.getX() + searchRadius;
-        int minZ = pos.getZ() - searchRadius;
-        int maxZ = pos.getZ() + searchRadius;
-        BlockPos spawnPos = this.findSpawnPosition(level, minX, maxX, minZ, maxZ, pos.getY(), random);
+        int searchRadius = 16;
+        BlockPos spawnPos = this.findSpawnPosition(
+                level,
+                pos.getX() - searchRadius, pos.getX() + searchRadius,
+                pos.getZ() - searchRadius, pos.getZ() + searchRadius,
+                pos.getY(), random
+        );
         if (spawnPos == null) return;
+
+        AABB countArea = new AABB(spawnPos).inflate(7.5D, 2.0D, 7.5D);
+        int nearbyMobs = level.getEntitiesOfClass(Mob.class, countArea, mob -> mob.getType().getCategory() == MobCategory.MONSTER).size();
+        if (nearbyMobs >= Config.getDarkDirtMobsPerArea()) return;
 
         MobSpawnSettings spawnSettings = level.environmentAttributes().getValue(EnvironmentAttributes.NATURAL_MOB_SPAWNS, spawnPos);
         WeightedList<SpawnerData> mobList = spawnSettings.getMobsInCategory(MobCategory.MONSTER);
@@ -114,7 +113,6 @@ public class DarkDirtBlock extends Block {
         WeightedList<SpawnerData> spawners = builder.build();
 
         spawners.getRandom(random).ifPresent(spawner -> {
-
             EntityType<?> entityType = spawner.type();
             try {
                 Mob mob = (Mob) entityType.create(level, EntitySpawnReason.NATURAL);
