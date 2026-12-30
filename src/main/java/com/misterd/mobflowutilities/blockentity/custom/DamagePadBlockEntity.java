@@ -7,6 +7,7 @@ import javax.annotation.Nullable;
 
 import com.misterd.mobflowutilities.block.custom.DamagePadBlock;
 import com.misterd.mobflowutilities.blockentity.MFUBlockEntities;
+import com.misterd.mobflowutilities.event.DamagePadSoundSilencer;
 import com.misterd.mobflowutilities.util.FakePlayerHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup.Provider;
@@ -109,7 +110,7 @@ public class DamagePadBlockEntity extends BlockEntity {
             for (LivingEntity entity : entities) {
                 if (!(entity instanceof Player)) {
                     fakePlayer.attackStrengthTicker = 100;
-                    fakePlayer.attack(entity);
+                    DamagePadSoundSilencer.attackSilently(fakePlayer, entity);
                 }
             }
 

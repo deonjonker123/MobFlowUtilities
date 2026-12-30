@@ -29,6 +29,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.Capabilities.ItemHandler;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
@@ -43,6 +44,7 @@ public class CollectorBlockEntity extends BlockEntity implements MenuProvider {
 
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int COLLECTION_INTERVAL = 5;
+    private static final boolean CLUMPS = ModList.get().isLoaded("clumps");
 
     private AABB cachedCollectionArea;
     private boolean collectionAreaDirty = true;
@@ -433,7 +435,7 @@ public class CollectorBlockEntity extends BlockEntity implements MenuProvider {
         long collected = 0;
         for (ExperienceOrb orb : orbs) {
             if (!orb.isAlive()) continue;
-            long value = (long) orb.getValue() * orb.count;
+            long value = CLUMPS ? orb.getValue() : (long) orb.getValue() * orb.count;
             if (storedXP + collected + value > Integer.MAX_VALUE) break;
             collected += value;
             orb.discard();

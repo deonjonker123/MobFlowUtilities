@@ -52,7 +52,7 @@ public class DarkDirtBlock extends Block {
 
         int lightLevel = level.getMaxLocalRawBrightness(pos.above());
         if (lightLevel == 0) {
-            this.attemptMobSpawning(level, pos, random);
+            this.attemptMobSpawning(level, pos, random, 1);
         }
 
         level.scheduleTick(pos, this, Config.getDarkDirtCheckInterval());
@@ -70,61 +70,57 @@ public class DarkDirtBlock extends Block {
         }
     }
 
-    private void attemptMobSpawning(ServerLevel level, BlockPos pos, RandomSource random) {
+    private void attemptMobSpawning(ServerLevel level, BlockPos pos, RandomSource random, int attempts) {
         if (level.getDifficulty() == Difficulty.PEACEFUL) return;
-        int radius = 8;
-        int searchRadius = radius * 2;
-        AABB searchBox = new AABB(
-                pos.getX() - radius, pos.getY() - 2, pos.getZ() - radius,
-                pos.getX() + radius, pos.getY() + 2, pos.getZ() + radius
+        for (int i = 0; i < attempts; i++) {
+            this.spawnOnce(level, pos, random);
+        }
+    }
+
+    private void spawnOnce(ServerLevel level, BlockPos pos, RandomSource random) {
+        int searchRadius = 16;
+        BlockPos spawnPos = this.findSpawnPosition(
+                level,
+                pos.getX() - searchRadius, pos.getX() + searchRadius,
+                pos.getZ() - searchRadius, pos.getZ() + searchRadius,
+                pos.getY(), random
         );
-        List<Mob> nearbyMobs = level.getEntitiesOfClass(Mob.class, searchBox, mob -> mob.getType().getCategory() == MobCategory.MONSTER);
+        if (spawnPos == null) return;
 
-        if (nearbyMobs.size() < Config.getDarkDirtMobsPerArea()) {
-            int minX = pos.getX() - searchRadius;
-            int maxX = pos.getX() + searchRadius;
-            int minZ = pos.getZ() - searchRadius;
-            int maxZ = pos.getZ() + searchRadius;
-            BlockPos spawnPos = this.findSpawnPosition(level, minX, maxX, minZ, maxZ, pos.getY(), random);
+        AABB countArea = new AABB(spawnPos).inflate(7.5D, 2.0D, 7.5D);
+        int nearbyMobs = level.getEntitiesOfClass(Mob.class, countArea, mob -> mob.getType().getCategory() == MobCategory.MONSTER).size();
+        if (nearbyMobs >= Config.getDarkDirtMobsPerArea()) return;
 
-            if (spawnPos != null) {
-                List<SpawnerData> biomeSpawners = level.getBiome(spawnPos).value().getMobSettings().getMobs(MobCategory.MONSTER).unwrap();
+        List<SpawnerData> spawners = new ArrayList<>(level.getBiome(spawnPos).value().getMobSettings().getMobs(MobCategory.MONSTER).unwrap());
+        boolean hasSlime = spawners.stream().anyMatch(s -> s.type == EntityType.SLIME);
+        if (!hasSlime) {
+            spawners.add(new SpawnerData(EntityType.SLIME, 10, 1, 3));
+        }
 
-                List<SpawnerData> spawners = new ArrayList<>(biomeSpawners);
-                boolean hasSlime = spawners.stream().anyMatch(s -> s.type == EntityType.SLIME);
-                if (!hasSlime) {
-                    spawners.add(new SpawnerData(EntityType.SLIME, 10, 1, 3));
-                }
+        int totalWeight = spawners.stream().mapToInt(data -> data.getWeight().asInt()).sum();
+        int randomWeight = random.nextInt(totalWeight);
+        int cumulativeWeight = 0;
 
-                if (!spawners.isEmpty()) {
-                    int totalWeight = spawners.stream().mapToInt(data -> data.getWeight().asInt()).sum();
-                    int randomWeight = random.nextInt(totalWeight);
-                    int cumulativeWeight = 0;
+        for (SpawnerData spawner : spawners) {
+            cumulativeWeight += spawner.getWeight().asInt();
+            if (randomWeight >= cumulativeWeight) continue;
 
-                    for (SpawnerData spawner : spawners) {
-                        cumulativeWeight += spawner.getWeight().asInt();
-                        if (randomWeight < cumulativeWeight) {
-                            EntityType<?> entityType = spawner.type;
+            EntityType<?> entityType = spawner.type;
+            try {
+                Mob mob = (Mob) entityType.create(level);
+                if (mob != null) {
+                    mob.moveTo(spawnPos.getX() + 0.5D, spawnPos.getY(), spawnPos.getZ() + 0.5D, random.nextFloat() * 360.0F, 0.0F);
 
-                            try {
-                                Mob mob = (Mob) entityType.create(level);
-                                if (mob != null) {
-                                    mob.moveTo(spawnPos.getX() + 0.5D, spawnPos.getY(), spawnPos.getZ() + 0.5D, random.nextFloat() * 360.0F, 0.0F);
-
-                                    if (SpawnPlacements.checkSpawnRules(entityType, level, MobSpawnType.NATURAL, spawnPos, random)
-                                            || entityType == EntityType.SLIME) {
-                                        mob.finalizeSpawn(level, level.getCurrentDifficultyAt(spawnPos), MobSpawnType.NATURAL, null);
-                                        level.addFreshEntity(mob);
-                                    }
-                                }
-                            } catch (Exception e) {
-                                e.printStackTrace();
-                            }
-                            break;
-                        }
+                    if (SpawnPlacements.checkSpawnRules(entityType, level, MobSpawnType.NATURAL, spawnPos, random)
+                            || entityType == EntityType.SLIME) {
+                        mob.finalizeSpawn(level, level.getCurrentDifficultyAt(spawnPos), MobSpawnType.NATURAL, null);
+                        level.addFreshEntity(mob);
                     }
                 }
+            } catch (Exception e) {
+                e.printStackTrace();
             }
+            break;
         }
     }
 
@@ -156,5 +152,15 @@ public class DarkDirtBlock extends Block {
         return block == MFUBlocks.FAST_FLOW_PAD.get() ||
                 block == MFUBlocks.FASTER_FLOW_PAD.get() ||
                 block == MFUBlocks.FASTEST_FLOW_PAD.get();
+    }
+
+    @Override
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, BlockPos neighborPos, boolean movedByPiston) {
+        super.neighborChanged(state, level, pos, neighborBlock, neighborPos, movedByPiston);
+        if (!(level instanceof ServerLevel serverLevel) || !level.hasNeighborSignal(pos)) return;
+        if (level.isDay() && level.canSeeSky(pos.above())) return;
+        if (level.getMaxLocalRawBrightness(pos.above()) == 0) {
+            this.attemptMobSpawning(serverLevel, pos, level.getRandom(), 4);
+        }
     }
 }
