@@ -2,6 +2,7 @@ package com.misterd.mobflowutilities.blockentity.custom;
 
 import com.misterd.mobflowutilities.block.custom.DamagePadBlock;
 import com.misterd.mobflowutilities.blockentity.MFUBlockEntities;
+import com.misterd.mobflowutilities.event.DamagePadSoundSilencer;
 import com.misterd.mobflowutilities.util.FakePlayerHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -96,7 +97,7 @@ public class DamagePadBlockEntity extends BlockEntity {
         for (LivingEntity entity : entities) {
             if (!(entity instanceof Player)) {
                 fp.attackStrengthTicker = 100;
-                fp.attack(entity);
+                DamagePadSoundSilencer.attackSilently(fp, entity);
             }
         }
         sword.forEachModifier(EquipmentSlot.MAINHAND, (attr, mod) -> {

@@ -5,7 +5,6 @@ import com.misterd.mobflowutilities.blockentity.MFUBlockEntities;
 import com.misterd.mobflowutilities.fluid.LiquidXpFluidTank;
 import com.misterd.mobflowutilities.gui.custom.CollectorMenu;
 import com.misterd.mobflowutilities.item.MFUItems;
-import com.mojang.logging.LogUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -30,20 +29,19 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
-import org.slf4j.Logger;
 
 import javax.annotation.Nullable;
 
 public class CollectorBlockEntity extends BlockEntity implements MenuProvider {
 
-    private static final Logger LOGGER = LogUtils.getLogger();
     private static final int COLLECTION_INTERVAL = 5;
-
+    private static final boolean CLUMPS = ModList.get().isLoaded("clumps");
     private static final int SLOT_RADIUS = 0;
     private static final int MODULE_COUNT = 1;
     private static final int OUTPUT_COUNT = 45;
@@ -346,7 +344,7 @@ public class CollectorBlockEntity extends BlockEntity implements MenuProvider {
         long collected = 0;
         for (ExperienceOrb orb : level.getEntitiesOfClass(ExperienceOrb.class, area)) {
             if (!orb.isAlive()) continue;
-            long value = (long) orb.getValue() * orb.count;
+            long value = CLUMPS ? orb.getValue() : (long) orb.getValue() * orb.count;
             if (storedXP + collected + value > Integer.MAX_VALUE) break;
             collected += value;
             orb.discard();
